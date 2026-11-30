@@ -165,6 +165,11 @@ def laundry_operation_state(
         return None
 
     phase = _confirmed_phase(device, now)
+    if phase == 13:
+        # 2026-11-30 wash-only sample: the official App showed 除黴等待中
+        # with live 0x50=2, 0x54=13 and both remaining times at zero.
+        # This model-specific phase is observed, not in CommandList.
+        return "anti_mold_waiting"
     if phase == 11:
         return "soft_keeping"
     if phase == 6:
