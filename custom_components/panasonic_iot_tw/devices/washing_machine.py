@@ -356,7 +356,8 @@ class WashingMachineDevice(BaseDevice):
                 device_class=SensorDeviceClass.ENUM,
                 options=[
                     "off", "standby", "running", "washing", "rinsing",
-                    "spinning", "drying", "soft_keeping", "paused",
+                    "spinning", "drying", "soft_keeping", "anti_mold_waiting",
+                    "paused",
                 ],
                 icon="mdi:washing-machine",
                 translation_key="washing_machine_laundry_operation_state",
