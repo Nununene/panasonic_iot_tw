@@ -155,6 +155,28 @@ def test_anti_crease_holding_phase_11():
     assert laundry_operation_state(device, BASE) == "soft_keeping"
 
 
+def test_anti_mold_waiting_phase_13_from_live_wash_only_sample():
+    # 2026-11-30 10:58:25 Taipei: App showed 除黴等待中 / 請盡速取出衣物.
+    moment = datetime(2026, 11, 30, 2, 58, 25, 512422, tzinfo=timezone.utc)
+    device = _device(1, 2, 13, moment=moment)
+    device["status"].update({"0x54": "13", "0x41": "0", "0x4F": "0"})
+    device["available"] = True
+    device["status_is_cached"] = False
+    device["status_observed_at"] = moment.isoformat()
+    assert laundry_operation_state(device, moment) == "anti_mold_waiting"
+    assert laundry_state_attributes(device, moment)["effective_0x54_source"] == "DeviceGetInfo"
+
+
+def test_anti_mold_waiting_overview_fallback_and_stale_phase():
+    device = _device(1, 2, 13)
+    assert laundry_operation_state(device, BASE) == "anti_mold_waiting"
+    device["overview_last_response_summary"]["commands"]["0x54"] = "empty_string"
+    assert laundry_operation_state(device, BASE) == "running"
+    assert laundry_operation_state(_device(1, 1, 13), BASE) == "standby"
+    assert laundry_operation_state(_device(1, 7, 13), BASE) == "paused"
+    assert laundry_operation_state(_device(1, 2, 13, model="NA-OTHER"), BASE) is None
+
+
 def test_paused_register_7_precedes_stale_or_strange_stage_49601():
     device = _device(1, 7, 49601)
     assert laundry_operation_state(device, BASE) == "paused"
