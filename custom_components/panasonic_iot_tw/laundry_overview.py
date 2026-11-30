@@ -140,7 +140,8 @@ def _command_value(raw: Any, command: str) -> int | None:
         return None
     if command == "0x50" and value not in (0, 1, 2, 3, 4, 5, 7, 8):
         return None
-    if command == "0x54" and value not in (1, 2, 3, 4, 5, 6, 9, 11):
+    # Phase 13: NA-LX128B anti-mold waiting, observed on 2026-11-30.
+    if command == "0x54" and value not in (1, 2, 3, 4, 5, 6, 9, 11, 13):
         return None
     if command in ("0x41", "0x4F") and value > MAX_REMAINING_MINUTES:
         return None

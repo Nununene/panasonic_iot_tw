@@ -330,6 +330,7 @@
           "spinning": "脫水中",
           "drying": "乾衣中",
           "soft_keeping": "鬆柔保持中",
+          "anti_mold_waiting": "除黴等待中",
           "paused": "一時停止中"
         }
       },
