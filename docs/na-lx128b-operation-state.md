@@ -29,6 +29,7 @@ Cloud-provided descriptions for `0x54` (**工程訊息**) include:
 | 6 | 冷風乾燥 | Live App said 乾衣中; UI wording differs |
 | 9 | 冷卻 | Not yet observed |
 | 11 | 延後晾衣 | Live App and HA said 鬆柔保持中; UI wording differs |
+| 13 | Not listed | Live App showed 除黴等待中 after wash-only on 2026-11-30 |
 
 The same metadata labels `0x50` **運轉情報**, enum
 `1=待機中`, `2=動作中`, `3/4=預約中`, `5=終了`.
@@ -134,6 +135,7 @@ All model checks use exactly `NA-LX128B`.
    - `0x54=5` → `spinning` (one matching wash+dry sample)
    - `0x54=6` → `drying`
    - `0x54=11` → `soft_keeping`
+   - `0x54=13` → `anti_mold_waiting` (wash-only completion; observed 2026-11-30)
 6. Any unrecognized/missing DeviceGetInfo operation code → unknown
    (`None`), **not a guessed state**.
 
@@ -673,8 +675,8 @@ reverse engineering:
 - [ ] Inspect sanitized HA logs around 20:52–21:02 to distinguish a
   deviceOffline exception, timeout, or successful empty DeviceGetInfo.
   Neither diagnostics snapshot establishes which mechanism occurred.
-- [ ] Observe the brief **NANOE除霉等待中** App stage alongside a
-  *fresh synchronized* cloud overview before assigning a stage code.
+- [x] Observe **除黴等待中** in the App alongside a fresh cloud sample;
+  `0x50=2`, `0x54=13` on 2026-11-30 after wash-only.
 - [ ] Verify `0x01=2` after power-off from a running or standby state,
   not only after a pause; verify `0x01=3` on a second power-on.
 - [ ] Observe the meaning of DeviceGetInfo `0x50=3,4,5,8` for
@@ -689,3 +691,17 @@ reverse engineering:
 
 The raw overview diagnostics and the independent `DeviceGetInfo` status
 are retained unchanged for subsequent validation.
+
+## Wash-only completion / anti-mold waiting (2026-11-30)
+
+At 10:58:25 Asia/Taipei, the official App showed **除黴等待中** and
+**請盡速取出衣物** after a wash-only cycle. Fresh DeviceGetInfo and the
+recorded overview agreed on `0x50=2`, `0x54=13`, `0x41=0`, `0x4F=0`;
+DeviceGetInfo also reported `0x01=1` and was not cached. The new enum
+`anti_mold_waiting` represents this observed phase on NA-LX128B only.
+It reuses existing operation and phase freshness guards; zero remaining
+minutes corroborate this sample but are not required to classify phase 13.
+This is a display-only completion/awaiting-unload state, not a power-off
+signal. The user normally powers off the washer to unlock and unload it,
+so subsequent anti-mold operation phases remain unverified. No ETA,
+polling or availability logic changes are implied.
